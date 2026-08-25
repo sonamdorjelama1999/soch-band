@@ -3,17 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#0a0d12">
+<meta name="theme-color" content="#05080c">
+<meta name="description" content="Soch Band — press play.">
 <title>Soch Band</title>
 <style>
-  /* ─── EDIT ME: accent colour ─────────────────────────────── */
   :root{
-    --accent:#c9884a;
-    --bg:#0a0d12;
-    --text:#f2f4f7;
-    --muted:#8b939f;
-    --panel:rgba(18,22,29,.62);
-    --line:rgba(255,255,255,.10);
+    --text:#ffffff;
+    --muted:rgba(255,255,255,.62);
+    --dim:rgba(255,255,255,.45);
+    --glass:rgba(255,255,255,.12);
+    --glass-strong:rgba(255,255,255,.20);
+    --line:rgba(255,255,255,.20);
+    --bg:#05080c;
+
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --deva:"Nirmala UI","Noto Sans Devanagari","Mangal",sans-serif;
   }
 
   *{box-sizing:border-box}
@@ -22,234 +26,303 @@
     margin:0;
     background:var(--bg);
     color:var(--text);
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    font-family:var(--sans);
     -webkit-font-smoothing:antialiased;
-    display:grid;
-    place-items:center;
-    padding:20px 16px calc(20px + env(safe-area-inset-bottom));
-    overflow-x:hidden;
+    overflow:hidden;                 /* one screen, never scrolls */
+    text-shadow:0 1px 12px rgba(0,0,0,.45);
   }
+  a{color:inherit;text-decoration:none}
 
-  /* background photo + darkening wash so text stays readable */
-  .bg{
-    position:fixed; inset:0; z-index:-1;
-    background:url("bg.jpg") center/cover no-repeat;
+  /* ═══ full-bleed background art ═══ */
+  .stage{
+    position:relative;
+    height:100vh; height:100dvh;
+    display:flex; flex-direction:column;
+    padding:calc(14px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+    overflow:hidden;
+  }
+  .stage::before{
+    content:""; position:absolute; inset:0; z-index:0;
+    background:url("bg.jpg") center 35% / cover no-repeat;
     background-color:var(--bg);
   }
-  .bg::after{
-    content:""; position:absolute; inset:0;
+  /* just enough darkening at top and bottom for the overlaid text */
+  .stage::after{
+    content:""; position:absolute; inset:0; z-index:0;
     background:
-      radial-gradient(120% 85% at 50% 25%, rgba(10,13,18,.20) 0%, rgba(10,13,18,.70) 60%, rgba(10,13,18,.92) 100%),
-      linear-gradient(180deg, rgba(10,13,18,.35), rgba(10,13,18,.80));
+      radial-gradient(46% 26% at 50% 45%, rgba(5,8,12,.55) 0%, rgba(5,8,12,0) 100%),
+      linear-gradient(180deg, rgba(5,8,12,.55) 0%, rgba(5,8,12,.08) 22%,
+                              rgba(5,8,12,.10) 55%, rgba(5,8,12,.72) 100%);
+  }
+  .stage > *{position:relative; z-index:1}
+
+  /* ═══ top row ═══ */
+  .hud{
+    display:flex; justify-content:space-between; align-items:flex-start;
+    gap:12px; flex:0 0 auto;
+  }
+  .status{
+    display:flex; align-items:center; gap:8px;
+    font-size:.8rem; color:var(--text); white-space:nowrap;
+  }
+  .status .sep{color:var(--dim)}
+  .status .count{color:var(--muted)}
+  .dot{
+    width:7px; height:7px; border-radius:50%;
+    background:#5fd67f; box-shadow:0 0 8px rgba(95,214,127,.8);
+    flex:0 0 7px;
   }
 
-  .player{
-    width:100%; max-width:480px;
-    background:var(--panel);
+  .links{display:flex; gap:8px; align-items:center}
+  .links a{
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:.78rem; font-weight:500;
+    padding:8px 14px; border-radius:99px;
+    background:var(--glass); border:1px solid var(--line);
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    white-space:nowrap;
+    transition:background .15s ease;
+  }
+  .links a:hover{background:var(--glass-strong)}
+  .links svg{width:15px;height:15px;flex:0 0 15px}
+  .links .label{display:inline}
+  @media (max-width:430px){
+    .links .label{display:none}
+    .links a{padding:9px 11px}
+  }
+
+  /* ═══ centred wordmark ═══ */
+  .center{
+    flex:1 1 auto;
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    text-align:center;
+    padding-bottom:6vh;
+  }
+  .deva{
+    margin:0;
+    font-family:var(--deva);
+    font-size:clamp(3rem,13vw,5.4rem);
+    font-weight:700;
+    line-height:1.1;
+    letter-spacing:.01em;
+  }
+  .latin{
+    margin-top:6px;
+    font-size:clamp(.66rem,2.4vw,.8rem);
+    font-weight:500;
+    letter-spacing:.42em;
+    text-indent:.42em;          /* balances the trailing letter-space */
+    color:rgba(255,255,255,.82);
+    text-transform:uppercase;
+  }
+
+  /* ═══ bottom stack ═══ */
+  .bottom{flex:0 0 auto; display:flex; flex-direction:column; align-items:center}
+
+  .tagline{
+    font-family:var(--deva);
+    margin:0 0 14px;
+    font-size:clamp(.82rem,3.4vw,.95rem);
+    color:var(--muted);
+    letter-spacing:.02em;
+    text-align:center;
+  }
+
+  /* ═══ glass player bar ═══ */
+  .bar{
+    width:100%; max-width:560px;
+    background:var(--glass);
     border:1px solid var(--line);
-    border-radius:20px;
-    padding:22px 20px 18px;
-    backdrop-filter:blur(14px) saturate(120%);
-    -webkit-backdrop-filter:blur(14px) saturate(120%);
-    box-shadow:0 18px 50px rgba(0,0,0,.45);
+    border-radius:18px;
+    backdrop-filter:blur(18px) saturate(140%);
+    -webkit-backdrop-filter:blur(18px) saturate(140%);
+    box-shadow:0 12px 40px rgba(0,0,0,.35);
+    padding:12px 14px 10px;
   }
 
-  header{text-align:center;margin-bottom:16px}
-  h1{
-    margin:0; font-size:1.6rem; font-weight:700;
-    letter-spacing:.06em; text-transform:lowercase;
-  }
-  .tagline{margin:5px 0 0;font-size:.82rem;color:var(--muted)}
+  .row{display:flex; align-items:center; gap:12px}
 
-  /* ─── art panel ─── */
-  .art{
-    position:relative; width:100%; aspect-ratio:1/1;
-    border-radius:16px; overflow:hidden;
-    border:1px solid var(--line);
-    background:url("bg.jpg") center/cover no-repeat;
+  .thumb{
+    width:52px; height:52px; flex:0 0 52px;
+    border-radius:11px; overflow:hidden;
+    background:rgba(255,255,255,.10);
+    border:1px solid rgba(255,255,255,.14);
     display:grid; place-items:center;
   }
-  /* per-track colour wash over the photo — hue derived from track index */
-  .art::after{
-    content:""; position:absolute; inset:0;
-    background:
-      linear-gradient(160deg,
-        hsla(var(--hue,30),60%,45%,.30),
-        hsla(calc(var(--hue,30) + 40),50%,14%,.55)),
-      linear-gradient(180deg, transparent 45%, rgba(8,10,14,.55));
-    transition:background .45s ease;
-  }
-  .art img{
-    position:absolute; inset:0; z-index:2;
-    width:100%; height:100%; object-fit:cover; display:none;
-  }
-  .art.has-cover img{display:block}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:none}
+  .thumb.has-cover img{display:block}
+  .thumb .fallback{font-size:1.1rem;color:var(--dim)}
+  .thumb.has-cover .fallback{display:none}
 
-  /* ─── now playing ─── */
-  .meta{margin:16px 2px 12px;min-height:48px}
-  .title{
-    font-size:1.18rem;font-weight:650;line-height:1.3;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  .np{flex:1 1 auto; min-width:0}
+  .np-title{
+    font-size:.95rem; font-weight:650; line-height:1.3;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   }
-  .note{
-    margin-top:3px;font-size:.84rem;color:var(--muted);
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-    min-height:1.1em;
+  .np-note{
+    font-size:.78rem; color:var(--muted); line-height:1.35;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    min-height:1.05em;
   }
-  .note.error{color:#e08a7a}
+  .np-note.error{color:#f0a08e}
 
-  /* ─── seek ─── */
-  .seek-row{display:flex;align-items:center;gap:10px}
+  .controls{display:flex; align-items:center; gap:8px; flex:0 0 auto}
+  button{
+    width:42px; height:42px; flex:0 0 42px;
+    display:grid; place-items:center;
+    border-radius:50%; padding:0; cursor:pointer;
+    color:var(--text);
+    background:rgba(255,255,255,.10);
+    border:1px solid var(--line);
+    -webkit-tap-highlight-color:transparent;
+    transition:background .15s ease, transform .12s ease;
+  }
+  button:hover:not(:disabled){background:var(--glass-strong)}
+  button:not(:disabled):active{transform:scale(.92)}
+  button:disabled{opacity:.35; cursor:default}
+  button:focus-visible{outline:2px solid #fff; outline-offset:2px}
+  button svg{width:17px;height:17px}
+  .play{background:rgba(255,255,255,.20)}
+
+  /* ═══ progress ═══ */
+  .seek-row{display:flex; align-items:center; gap:10px; margin-top:9px}
   .time{
-    font-size:.75rem;color:var(--muted);
-    font-variant-numeric:tabular-nums;min-width:38px;
+    font-size:.7rem; color:var(--muted);
+    font-variant-numeric:tabular-nums; min-width:32px;
   }
   .time.dur{text-align:right}
 
   input[type=range]{
-    -webkit-appearance:none;appearance:none;
-    flex:1;height:24px;background:transparent;margin:0;cursor:pointer;
+    -webkit-appearance:none; appearance:none;
+    flex:1; height:20px; background:transparent; margin:0; cursor:pointer;
   }
   input[type=range]::-webkit-slider-runnable-track{
-    height:5px;border-radius:99px;
-    background:linear-gradient(to right,var(--accent) var(--fill,0%),rgba(255,255,255,.16) var(--fill,0%));
+    height:4px; border-radius:99px;
+    background:linear-gradient(to right,#fff var(--fill,0%),rgba(255,255,255,.26) var(--fill,0%));
   }
-  input[type=range]::-moz-range-track{height:5px;border-radius:99px;background:rgba(255,255,255,.16)}
-  input[type=range]::-moz-range-progress{height:5px;border-radius:99px;background:var(--accent)}
+  input[type=range]::-moz-range-track{height:4px;border-radius:99px;background:rgba(255,255,255,.26)}
+  input[type=range]::-moz-range-progress{height:4px;border-radius:99px;background:#fff}
   input[type=range]::-webkit-slider-thumb{
-    -webkit-appearance:none;appearance:none;
-    width:16px;height:16px;border-radius:50%;background:#fff;
-    margin-top:-5.5px;box-shadow:0 1px 6px rgba(0,0,0,.5);
-    border:0;transition:transform .12s ease;
+    -webkit-appearance:none; appearance:none;
+    width:11px; height:11px; border-radius:50%; background:#fff; border:0;
+    margin-top:-3.5px; box-shadow:0 1px 5px rgba(0,0,0,.5);
+    opacity:0; transition:opacity .15s ease, transform .12s ease;
   }
   input[type=range]::-moz-range-thumb{
-    width:16px;height:16px;border-radius:50%;background:#fff;border:0;
-    box-shadow:0 1px 6px rgba(0,0,0,.5);
+    width:11px;height:11px;border-radius:50%;background:#fff;border:0;
+    box-shadow:0 1px 5px rgba(0,0,0,.5);
   }
-  input[type=range]:active::-webkit-slider-thumb{transform:scale(1.35)}
-  input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:99px}
-  input[type=range]:disabled{opacity:.4;cursor:default}
+  .bar:hover input[type=range]::-webkit-slider-thumb,
+  input[type=range]:focus-visible::-webkit-slider-thumb,
+  input[type=range]:active::-webkit-slider-thumb{opacity:1}
+  input[type=range]:active::-webkit-slider-thumb{transform:scale(1.3)}
+  input[type=range]:focus-visible{outline:2px solid #fff; outline-offset:4px; border-radius:99px}
+  input[type=range]:disabled{opacity:.4; cursor:default}
 
-  /* ─── controls ─── */
-  .controls{
-    display:flex;align-items:center;justify-content:center;
-    gap:18px;margin:14px 0 10px;
-  }
-  button{
-    background:none;border:0;color:var(--text);
-    display:grid;place-items:center;cursor:pointer;
-    border-radius:50%;padding:0;
-    -webkit-tap-highlight-color:transparent;
-    transition:transform .12s ease,opacity .12s ease;
-  }
-  button:disabled{opacity:.35;cursor:default}
-  button:not(:disabled):active{transform:scale(.93)}
-  button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-  .skip{width:56px;height:56px}
-  .skip svg{width:26px;height:26px}
-  .play{
-    width:72px;height:72px;background:var(--accent);color:#12161d;
-    box-shadow:0 8px 26px rgba(201,136,74,.34);
-  }
-  .play svg{width:30px;height:30px}
-
-  /* ─── volume ─── */
-  .vol-row{display:flex;align-items:center;gap:10px;padding:0 2px}
-  .vol-row .mute{width:44px;height:44px;flex:0 0 44px;color:var(--muted)}
-  .vol-row .mute svg{width:19px;height:19px}
-  .vol-row input[type=range]{max-width:130px}
-
-  footer{
-    display:flex;justify-content:space-between;align-items:center;
-    margin-top:14px;padding-top:12px;border-top:1px solid var(--line);
-    font-size:.72rem;color:var(--muted);
-  }
-  .pos{font-variant-numeric:tabular-nums}
-
-  .hint{
-    margin:14px 2px 0;padding:12px 14px;border-radius:12px;
-    background:rgba(255,255,255,.05);border:1px solid var(--line);
-    font-size:.78rem;line-height:1.55;color:var(--muted);display:none;
-  }
-  .hint.show{display:block}
-  .hint code{
-    background:rgba(0,0,0,.35);padding:1px 5px;border-radius:4px;
-    font-size:.95em;color:var(--text);
+  .credit{
+    margin:12px 0 0;
+    font-size:.74rem; color:var(--dim);
+    text-align:center;
   }
 
-  @media (prefers-reduced-motion:reduce){
-    *{transition:none!important;animation:none!important}
+  /* very short screens: shrink the wordmark rather than scroll */
+  @media (max-height:560px){
+    .deva{font-size:clamp(2rem,9vh,3rem)}
+    .center{padding-bottom:2vh}
+    .tagline{margin-bottom:9px}
   }
+
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important; animation:none!important} }
 </style>
 </head>
 <body>
-<div class="bg" aria-hidden="true"></div>
 
-<main class="player">
-  <header>
-    <h1>soch band</h1>
-    <p class="tagline">Every song, one page. Press play.</p>
-  </header>
+<div class="stage">
 
-  <div class="art" id="art">
-    <img id="cover" alt="">
+  <!-- ═══ top row ═══ -->
+  <div class="hud">
+    <div class="status">
+      <span class="dot" aria-hidden="true"></span>
+      <span id="clock">--:--</span>
+      <span class="sep">|</span>
+      <span class="count" id="count">&nbsp;</span>
+    </div>
+
+    <!-- EDIT ME: your links -->
+    <nav class="links">
+      <a href="https://www.instagram.com/soch___band/" target="_blank" rel="noopener" aria-label="Instagram">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.9.07 1.2.05 1.8.25 2.2.42.6.22 1 .48 1.4.9.4.4.7.8.9 1.4.2.4.4 1 .4 2.2.1 1.3.1 1.7.1 4.9s0 3.6-.1 4.9c0 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1 .4-2.2.4-1.3.1-1.7.1-4.9.1s-3.6 0-4.9-.1c-1.2 0-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1-.4-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.9c0-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1-.4 2.2-.4C8.4 2.2 8.8 2.2 12 2.2zm0 1.8c-3.1 0-3.5 0-4.7.07-1.1.05-1.7.24-2.1.4-.5.2-.9.44-1.3.84-.4.4-.64.8-.84 1.3-.16.4-.35 1-.4 2.1C2.6 8.5 2.6 8.9 2.6 12s0 3.5.06 4.7c.05 1.1.24 1.7.4 2.1.2.5.44.9.84 1.3.4.4.8.64 1.3.84.4.16 1 .35 2.1.4 1.2.06 1.6.06 4.7.06s3.5 0 4.7-.06c1.1-.05 1.7-.24 2.1-.4.5-.2.9-.44 1.3-.84.4-.4.64-.8.84-1.3.16-.4.35-1 .4-2.1.06-1.2.06-1.6.06-4.7s0-3.5-.06-4.7c-.05-1.1-.24-1.7-.4-2.1-.2-.5-.44-.9-.84-1.3-.4-.4-.8-.64-1.3-.84-.4-.16-1-.35-2.1-.4C15.5 4 15.1 4 12 4zm0 3.1a4.9 4.9 0 1 1 0 9.8 4.9 4.9 0 0 1 0-9.8zm0 1.8a3.1 3.1 0 1 0 0 6.2 3.1 3.1 0 0 0 0-6.2zm5.1-1.5a1.15 1.15 0 1 1-2.3 0 1.15 1.15 0 0 1 2.3 0z"/></svg>
+        <span class="label">@soch___band</span>
+      </a>
+      <a href="https://www.youtube.com/watch?v=NIZpofaRTbU" target="_blank" rel="noopener" aria-label="Watch on YouTube">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23 12s0-3.3-.4-4.9a2.6 2.6 0 0 0-1.8-1.8C19.2 4.9 12 4.9 12 4.9s-7.2 0-8.8.4a2.6 2.6 0 0 0-1.8 1.8C1 8.7 1 12 1 12s0 3.3.4 4.9c.2.9.9 1.6 1.8 1.8 1.6.4 8.8.4 8.8.4s7.2 0 8.8-.4a2.6 2.6 0 0 0 1.8-1.8c.4-1.6.4-4.9.4-4.9zM9.7 15.2V8.8L15.5 12l-5.8 3.2z"/></svg>
+        <span class="label">YouTube</span>
+      </a>
+    </nav>
   </div>
 
-  <div class="meta">
-    <div class="title" id="title">&mdash;</div>
-    <div class="note" id="note"></div>
+  <!-- ═══ wordmark ═══ -->
+  <div class="center">
+    <h1 class="deva">सोच</h1>
+    <div class="latin">Soch Band</div>
   </div>
 
-  <div class="seek-row">
-    <span class="time cur" id="cur">0:00</span>
-    <input type="range" id="seek" min="0" max="100" step="0.1" value="0" aria-label="Seek">
-    <span class="time dur" id="dur">0:00</span>
+  <!-- ═══ bottom ═══ -->
+  <div class="bottom">
+    <p class="tagline">भुल्न सक्दिन</p>
+
+    <div class="bar">
+      <div class="row">
+        <div class="thumb" id="thumb">
+          <span class="fallback" aria-hidden="true">&#9834;</span>
+          <img id="cover" alt="">
+        </div>
+
+        <div class="np">
+          <div class="np-title" id="title">&mdash;</div>
+          <div class="np-note" id="note"></div>
+        </div>
+
+        <div class="controls">
+          <button id="prev" aria-label="Previous track">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 6h2v12H7zM19 6v12L10 12z"/></svg>
+          </button>
+          <button class="play" id="playpause" aria-label="Play">
+            <svg id="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+            <svg id="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="display:none"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+          </button>
+          <button id="next" aria-label="Next track">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15 6h2v12h-2zM5 6l9 6-9 6z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="seek-row">
+        <span class="time cur" id="cur">0:00</span>
+        <input type="range" id="seek" min="0" max="100" step="0.1" value="0" aria-label="Seek">
+        <span class="time dur" id="dur">0:00</span>
+      </div>
+    </div>
+
+    <!-- EDIT ME: credit -->
+    <p class="credit">made by Sonam</p>
   </div>
 
-  <div class="controls">
-    <button class="skip" id="prev" aria-label="Previous track">
-      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 6h2v12H7zM19 6v12L10 12z"/></svg>
-    </button>
-    <button class="play" id="playpause" aria-label="Play">
-      <svg id="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-      <svg id="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="display:none"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
-    </button>
-    <button class="skip" id="next" aria-label="Next track">
-      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15 6h2v12h-2zM5 6l9 6-9 6z"/></svg>
-    </button>
-  </div>
-
-  <div class="vol-row">
-    <button class="mute" id="mute" aria-label="Mute">
-      <svg id="icon-vol" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 5V4L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>
-      <svg id="icon-muted" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="display:none"><path d="M4 9v6h4l5 5V4L8 9H4zm15.5 3 2.2-2.2-1.3-1.3L18.2 10.7 16 8.5l-1.3 1.3 2.2 2.2-2.2 2.2 1.3 1.3 2.2-2.2 2.2 2.2 1.3-1.3z"/></svg>
-    </button>
-    <input type="range" id="vol" min="0" max="1" step="0.01" value="1" aria-label="Volume">
-  </div>
-
-  <footer>
-    <span class="pos" id="pos">0 / 0</span>
-    <span>soch band</span>
-  </footer>
-
-  <div class="hint" id="hint">
-    No songs yet. Drop your <code>.mp3</code> files into the <code>songs/</code> folder,
-    then add one line per song to the <code>SONGS</code> array at the top of the
-    <code>&lt;script&gt;</code> block in <code>index.html</code>.
-  </div>
-</main>
+</div>
 
 <script>
 /* ══════════════════════════════════════════════════════════════
    ADD SONGS HERE.
-   One line per track. `note` is optional (year / album / venue).
+   One line per track. `note` and `cover` are optional.
 
-   { file: "songs/my-song.mp3", title: "My Song", note: "2024" },
+   { file: "songs/my-song.mp3", title: "My Song", note: "2024",
+     cover: "my-song.jpg" },
 
-   Filenames must be lowercase, hyphenated, no spaces or # ? &
+   A space in a filename must be written as %20 in the path.
    ══════════════════════════════════════════════════════════════ */
 const SONGS = [
-  { file: "songs/Bhulna%20Sakdina.mp3", title: "Bhulna Sakdina", note: "" },
+  { file: "songs/Bhulna%20Sakdina.mp3", title: "Bhulna Sakdina", note: "Soch Band", cover: "bhulna%20sakdina.jpg" },
 ];
 
 (function () {
@@ -259,7 +332,7 @@ const SONGS = [
   audio.preload = "metadata";
 
   var el = {
-    art: document.getElementById("art"),
+    thumb: document.getElementById("thumb"),
     cover: document.getElementById("cover"),
     title: document.getElementById("title"),
     note: document.getElementById("note"),
@@ -271,18 +344,28 @@ const SONGS = [
     playpause: document.getElementById("playpause"),
     iconPlay: document.getElementById("icon-play"),
     iconPause: document.getElementById("icon-pause"),
-    mute: document.getElementById("mute"),
-    iconVol: document.getElementById("icon-vol"),
-    iconMuted: document.getElementById("icon-muted"),
-    vol: document.getElementById("vol"),
-    pos: document.getElementById("pos"),
-    hint: document.getElementById("hint")
+    clock: document.getElementById("clock"),
+    count: document.getElementById("count")
   };
 
   var index = 0;
   var seeking = false;
   var failures = 0;
   var lastVolume = 1;
+
+  /* ── live clock (top left) ─────────────────────────────── */
+
+  function tick() {
+    var d = new Date();
+    var h = d.getHours(), m = d.getMinutes();
+    var ap = h >= 12 ? "PM" : "AM";
+    h = h % 12; if (h === 0) h = 12;
+    el.clock.textContent = h + ":" + (m < 10 ? "0" + m : m) + " " + ap;
+  }
+  tick();
+  setInterval(tick, 20000);
+
+  el.count.textContent = SONGS.length === 1 ? "1 song" : SONGS.length + " songs";
 
   /* ── helpers ───────────────────────────────────────────── */
 
@@ -304,22 +387,14 @@ const SONGS = [
     input.style.setProperty("--fill", pct + "%");
   }
 
-  function setDisabled(off) {
-    [el.prev, el.next, el.playpause, el.seek, el.vol, el.mute].forEach(function (n) {
-      n.disabled = off;
-    });
-  }
-
-  /* ── empty playlist (PRD 9.3) ──────────────────────────── */
+  /* ── empty playlist ────────────────────────────────────── */
 
   if (!SONGS.length) {
     el.title.textContent = "No songs yet";
-    el.note.textContent = "";
-    el.pos.textContent = "0 / 0";
-    el.hint.classList.add("show");
-    setDisabled(true);
+    el.note.textContent = "Add .mp3 files to songs/";
+    el.count.textContent = "0 songs";
+    [el.prev, el.next, el.playpause, el.seek].forEach(function (n) { n.disabled = true; });
     fill(el.seek);
-    fill(el.vol);
     return;
   }
 
@@ -330,16 +405,15 @@ const SONGS = [
     el.title.textContent = song.title || "Untitled";
     el.note.textContent = song.note || "";
     el.note.classList.remove("error");
-    el.pos.textContent = (i + 1) + " / " + SONGS.length;
-
-    el.art.style.setProperty("--hue", (i * 47) % 360);
 
     if (song.cover) {
       el.cover.src = song.cover;
-      el.art.classList.add("has-cover");
+      el.cover.alt = (song.title || "") + " cover art";
+      el.thumb.classList.add("has-cover");
     } else {
-      el.art.classList.remove("has-cover");
+      el.thumb.classList.remove("has-cover");
       el.cover.removeAttribute("src");
+      el.cover.alt = "";
     }
 
     if ("mediaSession" in navigator && window.MediaMetadata) {
@@ -385,21 +459,14 @@ const SONGS = [
 
   function step(delta) {
     failures = 0;
-    if (SONGS.length === 1) {
-      audio.currentTime = 0;
-      play();
-      return;
-    }
+    if (SONGS.length === 1) { audio.currentTime = 0; play(); return; }
     load(index + delta, true);
   }
 
   function next() { step(1); }
 
   function prev() {
-    if (audio.currentTime > 3) {
-      audio.currentTime = 0;
-      return;
-    }
+    if (audio.currentTime > 3) { audio.currentTime = 0; return; }
     step(-1);
   }
 
@@ -441,6 +508,11 @@ const SONGS = [
     setTimeout(function () { load(index + 1, true); }, 1000);
   });
 
+  /* if a cover image is missing, fall back to the note glyph */
+  el.cover.addEventListener("error", function () {
+    el.thumb.classList.remove("has-cover");
+  });
+
   /* ── controls ──────────────────────────────────────────── */
 
   el.playpause.addEventListener("click", function () {
@@ -467,29 +539,12 @@ const SONGS = [
     v = Math.min(1, Math.max(0, v));
     audio.volume = v;
     audio.muted = v === 0;
-    el.vol.value = v;
-    fill(el.vol);
-    var off = v === 0;
-    el.iconVol.style.display = off ? "none" : "";
-    el.iconMuted.style.display = off ? "" : "none";
-    el.mute.setAttribute("aria-label", off ? "Unmute" : "Mute");
   }
 
-  el.vol.addEventListener("input", function () {
-    var v = parseFloat(el.vol.value);
-    if (v > 0) lastVolume = v;
-    applyVolume(v);
-  });
-
-  el.mute.addEventListener("click", function () {
-    if (audio.volume === 0) applyVolume(lastVolume || 1);
-    else { lastVolume = audio.volume; applyVolume(0); }
-  });
-
-  /* ── keyboard (PRD 7.3) ────────────────────────────────── */
+  /* ── keyboard ──────────────────────────────────────────── */
 
   document.addEventListener("keydown", function (e) {
-    if (e.target && e.target.tagName === "INPUT") return;
+    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "A")) return;
     switch (e.key) {
       case " ":
       case "Spacebar":
@@ -500,10 +555,15 @@ const SONGS = [
       case "ArrowLeft":  e.preventDefault(); prev(); break;
       case "ArrowUp":    e.preventDefault(); applyVolume(audio.volume + 0.05); lastVolume = audio.volume || lastVolume; break;
       case "ArrowDown":  e.preventDefault(); applyVolume(audio.volume - 0.05); break;
+      case "m": case "M":
+        e.preventDefault();
+        if (audio.volume === 0) applyVolume(lastVolume || 1);
+        else { lastVolume = audio.volume; applyVolume(0); }
+        break;
     }
   });
 
-  /* ── media session (PRD 7.4) ───────────────────────────── */
+  /* ── media session ─────────────────────────────────────── */
 
   if ("mediaSession" in navigator) {
     try {
